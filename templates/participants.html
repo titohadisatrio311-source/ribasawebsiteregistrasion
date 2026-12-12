@@ -1,0 +1,93 @@
+{% extends "base.html" %}{% block content %}
+<section class="page-head">
+  <span class="eyebrow">PUSAT PENDATAAN</span>
+  <h1>Peserta per lomba & kategori usia</h1>
+  <p>Peserta dipisahkan berdasarkan jenis lomba, kemudian dipisahkan lagi berdasarkan kategori usia agar daftar persiapan bagan tidak tercampur.</p>
+</section>
+<div class="participant-toolbar">
+  <input id="participantSearch" type="search" placeholder="Cari nama peserta atau lomba..." aria-label="Cari peserta atau lomba">
+  <span class="muted">Bagan perlombaan tetap disusun manual setelah pemeriksaan peserta secara langsung.</span>
+</div>
+<div class="competition-groups">
+{% for group in competition_groups %}
+  <section class="competition-panel" id="competition-{{ group.id }}" data-competition="{{ group.title|lower }}">
+    <div class="competition-panel-head">
+      <div>
+        <span class="eyebrow">DAFTAR PESERTA LOMBA</span>
+        <h2>{{ group.title }}</h2>
+        <p>{{ group.category }}{% if group.location %} · {{ group.location }}{% endif %}</p>
+      </div>
+      <div class="competition-count"><strong>{{ group.total }}</strong><span>peserta total</span></div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn btn-light btn-small" type="button" onclick="printCompetition({{ group.id }})">Cetak semua kategori</button>
+      <a class="btn btn-primary btn-small" href="{{ url_for('export_competition_csv',competition_id=group.id) }}">Unduh CSV semua kategori ↓</a>
+    </div>
+    {% if group.age_groups %}
+      {% for age_group in group.age_groups %}
+      <section class="age-group" data-age-group="{{ age_group.label|lower }}">
+        <div class="age-group-head">
+          <h3>{{ age_group.label }}</h3>
+          <span>{{ age_group.participants|length }} peserta</span>
+        </div>
+        <div class="table-wrap panel-table">
+          <table>
+            <thead><tr><th>No.</th><th>Nama peserta</th><th>Tanggal lahir</th><th>Kontak akun pendaftar</th><th>Aksi</th></tr></thead>
+            <tbody>
+            {% for p in age_group.participants %}
+              <tr class="participant-row" data-search="{{ (p.participant_name ~ ' ' ~ age_group.label ~ ' ' ~ group.title ~ ' ' ~ p.email ~ ' ' ~ (p.phone or ''))|lower }}">
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ p.participant_name }}</strong><small class="table-sub">ID peserta #{{ p.id }}</small></td>
+                <td>{{ p.birth_date.strftime('%d/%m/%Y') if p.birth_date else '-' }}</td>
+                <td>{{ p.email }}<small class="table-sub">{{ p.phone or 'Nomor belum diisi' }}</small></td>
+                <td><div class="inline-actions"><a class="text-link" href="{{ url_for('edit_participant',registration_id=p.id) }}">Edit</a><form method="post" action="{{ url_for('delete_participant',registration_id=p.id) }}" onsubmit="return confirm('Hapus peserta ini dari lomba?')"><button class="link-danger">Hapus</button></form></div></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">Belum ada peserta yang mendaftar lomba ini.</div>
+    {% endif %}
+    <p class="panel-footnote">Setiap kategori usia memiliki daftar terpisah. Gunakan daftar ini untuk pemeriksaan peserta dan penyusunan bagan secara manual.</p>
+  </section>
+{% else %}
+  <div class="empty-state">Belum ada lomba yang dibuat. Tambahkan lomba terlebih dahulu.</div>
+{% endfor %}
+</div>
+<script>
+const searchBox = document.getElementById("participantSearch");
+if (searchBox) {
+  searchBox.addEventListener("input", () => {
+    const term = searchBox.value.toLowerCase().trim();
+    document.querySelectorAll(".competition-panel").forEach(panel => {
+      const titleMatch = panel.dataset.competition.includes(term);
+      let visibleRows = 0;
+      panel.querySelectorAll(".participant-row").forEach(row => {
+        const match = !term || titleMatch || row.dataset.search.includes(term);
+        row.hidden = !match;
+        if (match) visibleRows++;
+      });
+      panel.querySelectorAll(".age-group").forEach(ageGroup => {
+        const visible = ageGroup.querySelectorAll(".participant-row:not([hidden])").length;
+        ageGroup.hidden = Boolean(term) && !titleMatch && visible === 0;
+      });
+      panel.hidden = Boolean(term) && !titleMatch && visibleRows === 0;
+    });
+  });
+}
+function printCompetition(id) {
+  document.querySelectorAll(".competition-panel").forEach(panel => {
+    panel.classList.toggle("print-target", panel.id === `competition-${id}`);
+  });
+  document.body.classList.add("printing-one");
+  window.print();
+}
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("printing-one");
+  document.querySelectorAll(".competition-panel").forEach(panel => panel.classList.remove("print-target"));
+});
+</script>
+{% endblock %}

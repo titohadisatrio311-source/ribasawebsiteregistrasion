@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero">
+ <div class="hero-copy"><span class="eyebrow"><i></i> PERAYAAN HARI KEMERDEKAAN INDONESIA</span>
+ <h1>Satu komplek,<br><em>seribu cerita.</em></h1>
+ <p>Ikuti keseruan lomba 17 Agustus. Daftarkan dirimu, ajak tetangga, dan rayakan kemerdekaan bersama!</p>
+ <div class="hero-actions"><a class="btn btn-primary" href="{{ url_for('competitions') }}">Jelajahi Lomba <span>→</span></a><a class="btn btn-light" href="{{ url_for('information') }}">Papan Informasi</a></div>
+ <div class="hero-note"><span class="flag"><b></b><b></b></span> Merdeka! Merdeka! Merdeka!</div></div>
+ <div class="hero-art"><div class="sun"></div><div class="confetti c1">✦</div><div class="confetti c2">✳</div><div class="art-card"><div class="art-top">17 <span>AGUSTUS</span></div><div class="art-number">45</div><div class="art-caption">BERSATU DALAM<br>KEBERAGAMAN</div><div class="art-ribbon">DIRGAHAYU INDONESIA</div></div><div class="art-stamp">INDONESIA<br><strong>MERDEKA</strong></div></div>
+</section>
+<section class="stats-strip"><div><strong>{{ counts.competitions }}</strong><span>Jenis lomba</span></div><div><strong>{{ counts.registrations }}</strong><span>Peserta terdaftar</span></div><div><strong>{{ counts.residents }}</strong><span>Warga bergabung</span></div></section>
+<section class="section"><div class="section-heading"><div><span class="eyebrow">YANG SERU MENANTI</span><h2>Lomba pilihan</h2></div><a class="text-link" href="{{ url_for('competitions') }}">Lihat semua →</a></div>
+<div class="card-grid">{% for c in competitions %}<article class="event-card"><div class="event-icon">{{ ['🏃','🎯','🎨','🥄','⚽'][loop.index0 % 5] }}</div><span class="pill">{{ c.category }}</span><h3>{{ c.title }}</h3><p>{{ c.description or 'Ayo ikut meramaikan lomba dan tunjukkan semangatmu!' }}</p><a href="{{ url_for('competitions') }}" class="text-link">Lihat detail →</a></article>{% else %}<div class="empty-state">Belum ada lomba yang dipublikasikan.</div>{% endfor %}</div></section>
+<section class="section info-preview"><div class="section-heading"><div><span class="eyebrow">JANGAN SAMPAI KETINGGALAN</span><h2>Info terbaru</h2></div><a class="text-link" href="{{ url_for('information') }}">Semua informasi →</a></div>
+<div class="info-list">{% for a in announcements %}<article><div class="info-date">{{ a.created_at.strftime('%d') }}<small>{{ a.created_at.strftime('%b') }}</small></div><div><h3>{{ a.title }}</h3><p>{{ a.content|truncate(160) }}</p><small>Oleh {{ a.author or 'Panitia' }}</small></div></article>{% else %}<div class="empty-state">Belum ada informasi.</div>{% endfor %}</div></section>
+{% endblock %}

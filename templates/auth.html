@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{{ 'Daftar' if mode=='register' else 'Masuk' }} — Lomba17{% endblock %}{% block content %}
+<section class="auth-layout"><div class="auth-aside"><span class="eyebrow">SEMANGAT KEMERDEKAAN</span><h1>Rayakan<br><em>bersama.</em></h1><p>Keseruan 17 Agustus dimulai dari sini. Gabung dan ikuti lomba di lingkungan komplekmu.</p><div class="auth-decoration">17<span>/08</span></div></div>
+<div class="form-card"><span class="eyebrow">{{ 'BUAT AKUN BARU' if mode=='register' else 'SELAMAT DATANG KEMBALI' }}</span><h2>{{ 'Daftar akun' if mode=='register' else 'Masuk akun' }}</h2><p class="muted">{{ 'Isi data diri untuk bergabung sebagai warga.' if mode=='register' else 'Masuk untuk melanjutkan.' }}</p>
+<form method="post">{% if mode=='register' %}<label>Nama lengkap<input name="name" required maxlength="120" placeholder="Nama sesuai identitas"></label>{% endif %}
+<label>Email<input type="email" name="email" required placeholder="nama@email.com"></label>
+{% if mode=='register' %}<label>Nomor WhatsApp<input name="phone" placeholder="08xxxxxxxxxx"></label>
+<label>Tanggal lahir<input type="date" name="birth_date" required max="{{ year }}-12-31"></label>{% endif %}
+<label>Password<input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter"></label>
+<button class="btn btn-primary full" type="submit">{{ 'Buat akun' if mode=='register' else 'Masuk' }} <span>→</span></button></form>
+<p class="form-switch">{% if mode=='register' %}Sudah punya akun? <a href="{{ url_for('login') }}">Masuk</a>{% else %}Belum punya akun? <a href="{{ url_for('register') }}">Daftar sekarang</a>{% endif %}</p></div></section>{% endblock %}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lomba 17 — Warga Komplek{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">17</span><span>LOMBA<span class="brand-red">17</span><small>SEMANGAT KEMERDEKAAN</small></span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi">☰</button>
+  <nav id="mainNav">
+    <a href="{{ url_for('index') }}">Beranda</a><a href="{{ url_for('competitions') }}">Daftar Lomba</a><a href="{{ url_for('information') }}">Informasi</a>
+    {% if me %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      {% if me.role in ['admin','panitia'] %}<a href="{{ url_for('participants') }}">Peserta</a>{% endif %}
+      {% if me.role == 'admin' %}<a href="{{ url_for('users') }}">Pengguna</a>{% endif %}
+      <a class="nav-cta" href="{{ url_for('logout') }}">Keluar</a>
+    {% else %}<a class="nav-cta" href="{{ url_for('login') }}">Masuk</a>{% endif %}
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+    <div class="flash-wrap">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}<button onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>
+  {% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="footer-brand">LOMBA<span class="brand-red">17</span></div><p>Rayakan kebersamaan, sportivitas, dan semangat kemerdekaan.</p><small>© {{ year }} Panitia 17 Agustus Warga Komplek</small></footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
